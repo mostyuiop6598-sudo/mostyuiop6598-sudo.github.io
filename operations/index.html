@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>اختبار إدارة الإنتاج والعمليات التفاعلي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --navy: #0a1424;
+        --navy-2: #0e1d33;
+        --navy-3: #13263f;
+        --line: #22385a;
+        --gold: #e3b83c;
+        --gold-soft: #f2d67c;
+        --gold-dim: rgba(227, 184, 60, .14);
+        --text: #eef2f8;
+        --muted: #a8b6cc;
+        --green: #2fbf71;
+        --green-bg: rgba(47, 191, 113, .13);
+        --red: #ef5350;
+        --red-bg: rgba(239, 83, 80, .12);
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--navy);
+        color: var(--text);
+        font-family: "Tajawal", system-ui, sans-serif;
+        line-height: 1.75;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      h1, h2, h3 { font-family: "Cairo", "Tajawal", sans-serif; margin: 0; }
+      button { font-family: inherit; cursor: pointer; }
+      textarea { font-family: inherit; }
+
+      .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
+
+      /* ---------- Score bar ---------- */
+      .scorebar {
+        position: sticky; top: 0; z-index: 20;
+        background: rgba(10, 20, 36, .94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+      .scorebar-inner {
+        max-width: 760px; margin: 0 auto; padding: 10px 16px;
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      }
+      .score-total { font-family: "Cairo", sans-serif; font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
+      .score-total b { color: var(--gold); font-size: 1.35rem; }
+      .score-parts { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+      .chip {
+        background: var(--navy-3); border: 1px solid var(--line); border-radius: 999px;
+        padding: 3px 10px; font-size: .82rem; color: var(--muted); white-space: nowrap;
+      }
+      .chip b { color: var(--text); }
+      .progress { height: 6px; background: var(--navy-3); border-radius: 99px; overflow: hidden; }
+      .progress > div { height: 100%; width: 0; background: linear-gradient(90deg, #b98f1e, var(--gold)); transition: width .5s ease; }
+      .reset-btn {
+        background: transparent; border: 1px solid var(--gold); color: var(--gold);
+        border-radius: 10px; padding: 8px 16px; min-height: 40px; font-weight: 700; font-size: .9rem;
+      }
+      .reset-btn:active { background: var(--gold-dim); }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 28px 0 6px; }
+      .hero h1 { font-size: 1.7rem; font-weight: 900; line-height: 1.5; }
+      .hero h1 span { color: var(--gold); }
+      .hero p.sub { color: var(--muted); margin: 6px 0 0; font-size: 1rem; }
+      .note {
+        margin-top: 16px; background: var(--gold-dim); border: 1px solid var(--gold);
+        border-radius: var(--radius); padding: 12px 16px; font-weight: 700; font-size: 1.02rem;
+        display: flex; gap: 10px; align-items: center;
+      }
+      .note svg { flex: 0 0 auto; }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 34px; }
+      .sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+      .sec-head h2 { font-size: 1.3rem; font-weight: 800; }
+      .sec-marks { color: var(--gold); font-weight: 800; font-size: .95rem; }
+      .sec-desc { color: var(--muted); margin: 0 0 14px; font-size: .95rem; }
+
+      .card {
+        background: var(--navy-2); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+      }
+      .q-title { font-weight: 800; font-size: 1.05rem; margin-bottom: 10px; display: flex; gap: 8px; }
+      .q-num {
+        flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+        background: var(--gold); color: #131313; font-weight: 900; font-size: .95rem;
+        display: inline-flex; align-items: center; justify-content: center; margin-top: 2px;
+      }
+      .group-title {
+        font-family: "Cairo", sans-serif; font-weight: 800; font-size: 1.08rem;
+        color: var(--gold-soft); margin: 22px 0 10px;
+      }
+      .group-title:first-of-type { margin-top: 4px; }
+      .data-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+      .data-list li {
+        background: var(--navy); border: 1px solid var(--line); border-radius: 10px;
+        padding: 9px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+      }
+      .data-list li b { color: var(--gold); white-space: nowrap; font-size: 1.02rem; }
+      .formula {
+        background: var(--navy); border: 1px dashed var(--line); border-radius: 10px;
+        padding: 9px 14px; margin: 0 0 14px; font-weight: 700; font-size: .98rem;
+      }
+      .formula b { color: var(--gold-soft); }
+
+      textarea {
+        width: 100%; background: var(--navy); color: var(--text);
+        border: 1px solid var(--line); border-radius: 10px;
+        padding: 12px; font-size: 1rem; line-height: 1.7;
+        min-height: 96px; resize: vertical;
+      }
+      textarea:focus { outline: 2px solid var(--gold); outline-offset: 0; border-color: var(--gold); }
+
+      .btn {
+        border: none; border-radius: 10px; min-height: 46px; padding: 10px 20px;
+        font-size: 1rem; font-weight: 800;
+      }
+      .btn-gold { background: var(--gold); color: #161616; }
+      .btn-gold:active { background: var(--gold-soft); }
+      .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+      .model-answer {
+        display: none; margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px;
+      }
+      .model-answer.open { display: block; }
+      .model-answer p { margin: 0 0 8px; }
+      .model-answer ul { margin: 0 0 10px; padding-inline-start: 20px; }
+      .model-answer li { margin-bottom: 5px; }
+      .model-answer li b { color: var(--gold-soft); }
+      .model-answer .simple {
+        background: var(--gold-dim); border-radius: 10px; padding: 10px 14px; margin: 0;
+      }
+      .model-answer .simple b { color: var(--gold); }
+
+      .selfcheck {
+        margin-top: 12px; display: none; gap: 10px; flex-wrap: wrap;
+      }
+      .selfcheck.open { display: flex; }
+      .selfcheck span { width: 100%; color: var(--muted); font-size: .92rem; }
+      .sc-btn {
+        flex: 1; min-width: 120px; min-height: 46px; border-radius: 10px; font-weight: 800; font-size: .95rem;
+        border: 1px solid var(--line); background: var(--navy-3); color: var(--text); padding: 8px 10px;
+      }
+      .sc-btn.picked-right { background: var(--green-bg); border-color: var(--green); color: #7fe3ab; }
+      .sc-btn.picked-half { background: var(--gold-dim); border-color: var(--gold); color: var(--gold-soft); }
+      .sc-btn.picked-wrong { background: var(--red-bg); border-color: var(--red); color: #ff9d9b; }
+
+      /* ---------- Options (MCQ / T-F) ---------- */
+      .options { display: grid; gap: 10px; }
+      .opt {
+        width: 100%; text-align: right; background: var(--navy); color: var(--text);
+        border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 13px 16px; min-height: 52px; font-size: 1rem; font-weight: 500; line-height: 1.6;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .opt .mark { margin-inline-start: auto; font-weight: 900; flex: 0 0 auto; }
+      .opt.correct { border-color: var(--green); background: var(--green-bg); }
+      .opt.correct .mark { color: var(--green); }
+      .opt.wrong { border-color: var(--red); background: var(--red-bg); }
+      .opt.wrong .mark { color: var(--red); }
+      .opt:disabled { opacity: 1; cursor: default; }
+      .opt.dim { opacity: .55; }
+      .feedback { display: none; margin-top: 10px; font-weight: 700; font-size: .96rem; }
+      .feedback.show { display: block; }
+      .feedback.ok { color: #7fe3ab; }
+      .feedback.no { color: #ff9d9b; }
+      .feedback .why { display: block; color: var(--muted); font-weight: 500; margin-top: 2px; }
+      .tf-options { grid-template-columns: 1fr 1fr; }
+      .tf-options .opt { justify-content: center; text-align: center; font-weight: 800; font-size: 1.05rem; }
+      .tf-options .opt .mark { margin-inline-start: 6px; }
+
+      .final-msg {
+        display: none; margin-top: 26px; text-align: center; background: var(--navy-2);
+        border: 1px solid var(--gold); border-radius: var(--radius); padding: 22px 16px;
+      }
+      .final-msg.show { display: block; }
+      .final-msg .big { font-family: "Cairo", sans-serif; font-size: 1.5rem; font-weight: 900; }
+      .final-msg .big b { color: var(--gold); }
+      .final-msg p { color: var(--muted); margin: 6px 0 0; }
+
+      footer { margin-top: 36px; text-align: center; color: var(--muted); font-size: .88rem; }
+    </style>
+  </head>
+  <body>
+
+    <!-- ======= Live score bar ======= -->
+    <div class="scorebar">
+      <div class="scorebar-inner">
+        <div class="score-total">نتيجتك: <b id="totalScore">0</b> / 50</div>
+        <div class="score-parts">
+          <span class="chip">اختياري <b id="chipMcq">0/15</b></span>
+          <span class="chip">صح/خطأ <b id="chipTf">0/10</b></span>
+          <span class="chip">مقالي <b id="chipEssay">0/25</b></span>
+        </div>
+        <button class="reset-btn" id="resetBtn" type="button">ابدأ من جديد</button>
+      </div>
+      <div class="progress"><div id="progressFill"></div></div>
+    </div>
+
+    <div class="wrap">
+      <header class="hero">
+        <h1>اختبار <span>إدارة الإنتاج والعمليات</span> — كود 204</h1>
+        <p class="sub">50 درجة بنفس توزيع ورقة الامتحان: 15 اختياري + 10 صح/خطأ + 5 أسئلة مقالية.</p>
+        <div class="note">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L2 8l10 5 10-5-10-5z" fill="#e3b83c"/><path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5l-6 3-6-3z" fill="#e3b83c" opacity=".65"/></svg>
+          <span>حلّ الأول من غير ما تبص على الإجابات — كده هتعرف مستواك الحقيقي، وخصوصًا في المقالي اللي هو نص الدرجة.</span>
+        </div>
+      </header>
+
+      <!-- ======= Section 1: MCQ ======= -->
+      <section id="sec-mcq">
+        <div class="sec-head">
+          <h2>السؤال الأول: اختر الإجابة الصحيحة</h2>
+          <span class="sec-marks">15 درجة</span>
+        </div>
+        <p class="sec-desc">كل سؤال بدرجة، والتصحيح بيظهر فورًا مع خطوات الحل.</p>
+
+        <h3 class="group-title">الأسئلة 1 – 6: شركة حمزة — تحليل التعادل لاختيار موقع المشروع</h3>
+        <ul class="data-list">
+          <li><span>المنتج: جهاز (1XR) — سعر بيع الوحدة</span><b>450 جنيه</b></li>
+          <li><span>موقع كوم أوشيم: تكاليف ثابتة</span><b>120,000 جنيه</b></li>
+          <li><span>موقع كوم أوشيم: تكلفة متغيرة للوحدة</span><b>330 جنيه</b></li>
+          <li><span>موقع 6 أكتوبر: تكاليف ثابتة</span><b>100,000 جنيه</b></li>
+          <li><span>موقع 6 أكتوبر: تكلفة متغيرة للوحدة</span><b>290 جنيه</b></li>
+        </ul>
+        <p class="formula">كمية التعادل = <b>التكاليف الثابتة ÷ (سعر بيع الوحدة − التكلفة المتغيرة للوحدة)</b></p>
+        <div id="mcqListA"></div>
+
+        <h3 class="group-title">الأسئلة 7 – 11: شركة EL-YASEN — الإنتاجية والكفاءة والفعالية</h3>
+        <ul class="data-list">
+          <li><span>الإنتاج الفعلي</span><b>300 وحدة</b></li>
+          <li><span>قيمة المدخلات</span><b>100 جنيه</b></li>
+          <li><span>الوحدات المرتجعة (التالفة)</span><b>60 وحدة</b></li>
+          <li><span>الإنتاج المخطط</span><b>500 وحدة</b></li>
+        </ul>
+        <div id="mcqListB"></div>
+
+        <h3 class="group-title">الأسئلة 12 – 15: أسئلة نظرية</h3>
+        <div id="mcqListC"></div>
+      </section>
+
+      <!-- ======= Section 2: True / False ======= -->
+      <section id="sec-tf">
+        <div class="sec-head">
+          <h2>السؤال الثاني: صح أم خطأ</h2>
+          <span class="sec-marks">10 درجات</span>
+        </div>
+        <p class="sec-desc">كل جملة بدرجة، والتصحيح بيظهر فورًا مع السبب.</p>
+        <div id="tfList"></div>
+      </section>
+
+      <!-- ======= Section 3: Essay ======= -->
+      <section id="sec-essay">
+        <div class="sec-head">
+          <h2>السؤال الثالث: أسئلة مقالية</h2>
+          <span class="sec-marks">25 درجة</span>
+        </div>
+        <p class="sec-desc">كل سؤال بـ5 درجات. اكتب إجابتك بأسلوب علمي مختصر، وبعدين افتح الإجابة النموذجية وقارن — وقيّم نفسك بصراحة: كاملة، نصها، ولا محتاجة مراجعة.</p>
+        <div id="essayList"></div>
+      </section>
+
+      <div class="final-msg" id="finalMsg">
+        <div class="big">خلصت الاختبار كله 🎉 نتيجتك <b id="finalScore">0</b> من 50</div>
+        <p id="finalNote"></p>
+      </div>
+
+      <footer>اختبار تدريبي من ورقة امتحان إدارة الإنتاج والعمليات وبنك الأسئلة — بالتوفيق يا مصطفى</footer>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= Data ================= */
+      var mcqs = [
+        { group: "A", q: "كمية التعادل في موقع كوم أوشيم تساوي…",
+          options: ["1000 وحدة", "625 وحدة", "1200 وحدة", "450 وحدة"], correct: 0,
+          why: "120,000 ÷ (450 − 330) = 120,000 ÷ 120 = 1000 وحدة." },
+        { group: "A", q: "كمية التعادل في موقع 6 أكتوبر تساوي…",
+          options: ["1000 وحدة", "625 وحدة", "500 وحدة", "160 وحدة"], correct: 1,
+          why: "100,000 ÷ (450 − 290) = 100,000 ÷ 160 = 625 وحدة." },
+        { group: "A", q: "الوحدة التي يبدأ عندها تحقيق الربح في موقع كوم أوشيم هي الوحدة رقم…",
+          options: ["1000", "1001", "999", "1020"], correct: 1,
+          why: "الربح يبدأ من أول وحدة بعد نقطة التعادل: 1000 + 1 = 1001." },
+        { group: "A", q: "الوحدة التي يبدأ عندها تحقيق الربح في موقع 6 أكتوبر هي الوحدة رقم…",
+          options: ["625", "626", "627", "600"], correct: 1,
+          why: "625 + 1 = 626 — أول وحدة بعد التعادل." },
+        { group: "A", q: "في حالة إنتاج 278 وحدة في موقع 6 أكتوبر، فإن المشروع يحقق…",
+          options: ["ربحًا", "خسارة", "تعادلًا (لا ربح ولا خسارة)", "لا يمكن التحديد"], correct: 1,
+          why: "278 وحدة أقل من كمية التعادل (625)، فالمشروع خسران: الإيراد 125,100 والتكلفة الكلية 180,620 — خسارة 55,520 جنيه." },
+        { group: "A", q: "باستخدام أسلوب تحليل التعادل، أي المواقع أفضل؟",
+          options: ["موقع كوم أوشيم", "موقع 6 أكتوبر", "الموقعان متساويان", "لا يمكن التحديد"], correct: 1,
+          why: "6 أكتوبر نقطة تعادله أقل (625 مقابل 1000) وربح الوحدة فيه أكبر (160 مقابل 120 جنيه)، فهو الأفضل عند أي حجم إنتاج." },
+        { group: "B", q: "الإنتاجية الكلية لشركة EL-YASEN تساوي…",
+          options: ["3 وحدات لكل جنيه", "0.33 وحدة لكل جنيه", "5 وحدات لكل جنيه", "2.4 وحدة لكل جنيه"], correct: 0,
+          why: "الإنتاجية = المخرجات ÷ المدخلات = 300 ÷ 100 = 3 وحدات لكل جنيه." },
+        { group: "B", q: "نسبة الفعالية الإنتاجية تساوي…",
+          options: ["60%", "80%", "40%", "166%"], correct: 0,
+          why: "الفعالية = الإنتاج الفعلي ÷ الإنتاج المخطط = 300 ÷ 500 = 60%." },
+        { group: "B", q: "تكلفة الوحدة الواحدة تساوي…",
+          options: ["0.33 جنيه", "3 جنيهات", "0.40 جنيه", "0.25 جنيه"], correct: 0,
+          why: "تكلفة الوحدة = المدخلات ÷ المخرجات = 100 ÷ 300 = 0.33 جنيه." },
+        { group: "B", q: "تكلفة الوحدات الصالحة تساوي…",
+          options: ["79.2 جنيه", "100 جنيه", "60 جنيهًا", "24 جنيهًا"], correct: 0,
+          why: "الوحدات الصالحة = 300 − 60 = 240 وحدة، وتكلفتها = 0.33 × 240 = 79.2 جنيه." },
+        { group: "B", q: "الكفاءة الإنتاجية تساوي…",
+          options: ["80%", "60%", "75%", "90%"], correct: 0,
+          why: "الكفاءة = الوحدات الصالحة ÷ إجمالي الوحدات المنتجة = 240 ÷ 300 = 80%. (في ورقة الامتحان كانت مطبوعة 79.6% — غلطة مطبعية، والحساب الصح 80%.)" },
+        { group: "C", q: "يحتاج الترتيب الداخلي على أساس المنتج إلى مهارات بشرية…",
+          options: ["روتينية متكررة", "عالية التخصص", "إدارية عليا", "لا يحتاج مهارات بشرية"], correct: 0,
+          why: "الترتيب على أساس المنتج يعتمد على مهام بسيطة متكررة وخط إنتاج ثابت، فتكفي مهارات روتينية وتدريب قصير — أما المهارات عالية التخصص فهي للترتيب على أساس العمليات." },
+        { group: "C", q: "يشير مفهوم «قدرة النظام الإنتاجي على تحقيق حجم معين من المخرجات باستخدام أقل كمية ممكنة من المدخلات» إلى…",
+          options: ["الكفاءة الإنتاجية", "الفعالية الإنتاجية", "الإنتاجية الكلية", "الجودة الشاملة"], correct: 0,
+          why: "ده تعريف الكفاءة: أداء الشيء بالطريقة الصحيحة وبأقل مدخلات. أما الفعالية فهي مدى تحقيق الهدف المخطط." },
+        { group: "C", q: "في حالة امتلاك ورشة لصناعة الأثاث والموبيليا، حيث المنتجات كبيرة الحجم ومتنوعة حسب طلب العميل، يُفضَّل الترتيب الداخلي على أساس…",
+          options: ["المنتج", "العمليات", "الموقع الثابت", "الخلايا"], correct: 2,
+          why: "المنتج كبير وثقيل فيبقى ثابتًا في مكانه، وتأتي إليه العمالة والمعدات — زي بناء السفن والأنفاق والكباري." },
+        { group: "C", q: "من العوامل غير الملموسة (غير القابلة للقياس بالنقود مباشرة) المؤثرة في قرار اختيار موقع العمليات الإنتاجية…",
+          options: ["اتجاهات المجتمع ومدى إمكانية التوسع المستقبلي", "تكلفة الأرض والإنشاءات", "أجور العمالة", "تكلفة النقل والمواصلات"], correct: 0,
+          why: "اتجاهات المجتمع وإمكانية التوسع المستقبلي عوامل غير ملموسة، أما الأرض والأجور والنقل فعوامل ملموسة تُقاس بالتكلفة." }
+      ];
+
+      var tfs = [
+        { q: "تشمل العمليات جميع الأنشطة المرتبطة بتحويل الموارد إلى سلع أو خدمات.", answer: true,
+          why: "ده تعريف العمليات (Operations) نفسه." },
+        { q: "تُعرَّف الجودة بأنها مجموعة صفات وخصائص المنتج أو الخدمة التي تؤثر في قدرته على تلبية حاجات محددة أو ضمنية.", answer: true,
+          why: "هو التعريف المعتمد للجودة، ويرتبط بمطابقة أداء المنتج لتوقعات العميل." },
+        { q: "من مبادئ الجودة الشاملة التوجه نحو العميل وفهم متطلباته.", answer: true,
+          why: "العميل هو محور الجودة الشاملة." },
+        { q: "من أهداف الجدولة والتحميل تقليل زمن الانتظار إلى أدنى حد ممكن.", answer: true,
+          why: "مع الاستغلال الأمثل للطاقة والالتزام بمواعيد التسليم." },
+        { q: "يرتبط فائض الإنتاج بإنتاج المنتجات مقدمًا وبكميات أكبر مما يطلبه العميل.", answer: true,
+          why: "الإنتاج الزائد عن الطلب أحد أشكال الفاقد السبعة في التصنيع المبسط." },
+        { q: "من شروط استخدام طريقة التخصيص في التحميل المساواة بين عدد الأشخاص وعدد الأعمال أو الوظائف المطلوب إنجازها.", answer: true,
+          why: "طريقة التخصيص تتطلب مصفوفة مربعة، وإذا اختلف العددان تُضاف أعمال أو صفوف وهمية." },
+        { q: "يتمثل جوهر التصنيع المبسط في تحقيق الاستغلال الأمثل للموارد المتاحة بالقضاء على كافة أشكال الفاقد التي لا تضيف قيمة للمنتج النهائي.", answer: true,
+          why: "ده جوهر فكر Lean." },
+        { q: "يعكس التحميل تحديد أفضل ترتيب لمجموعة من الأوامر الإنتاجية عن طريق مجموعة من التسهيلات.", answer: false,
+          why: "ده تعريف التعاقب (Sequencing). أما التحميل (Loading) فهو تخصيص الأعمال على مراكز العمل." },
+        { q: "في حالة صناعة السفن وبناء الأنفاق والكباري، يُفضَّل أن يكون الترتيب الداخلي للموقع على أساس العمليات.", answer: false,
+          why: "في الصناعات دي المنتج ضخم وثابت، فالترتيب الصح هو على أساس الموقع الثابت." },
+        { q: "وفقًا لوظيفة التصنيع يتم تغيير الملكية أو الحيازة، وفي هذه الحالة لا يتم أي تغيير على المدخلات.", answer: false,
+          why: "التصنيع يغيّر شكل المدخلات (المنفعة الشكلية)، أما تغيير الملكية أو الحيازة فمن وظائف التبادل والتسويق." }
+      ];
+
+      var essays = [
+        {
+          title: "أهم وظائف ومهام إدارة الإنتاج والعمليات",
+          points: [
+            "التنبؤ بالطلب وتخطيطه، وتصميم المنتج وتطويره.",
+            "تخطيط الطاقة الإنتاجية وتحديد حجمها، واختيار التكنولوجيا المناسبة وتصميم العملية الإنتاجية.",
+            "اختيار موقع المشروع والترتيب الداخلي للمصنع.",
+            "تخطيط الإنتاج والجدولة والتحميل وتحديد تعاقب الأعمال.",
+            "إدارة المخزون وتحديد نقاط الاحتفاظ به، وإدارة الجودة والرقابة عليها (الجودة الشاملة).",
+            "إدارة سلسلة الإمداد والمشتريات وتوفير المواد، وتقدير احتياجات العمالة وتدريبها.",
+            "قياس الإنتاجية وتحسين الكفاءة والفعالية، وصيانة المعدات والتسهيلات.",
+            "الرقابة على الإنتاج والتكاليف وتصحيح الانحرافات، وقياس الأداء وتقييمه."
+          ],
+          simple: "إدارة الإنتاج والعمليات مسؤولة عن كل حاجة من أول تصميم المنتج لحد ما يطلع للعميل: تخطيط وتنظيم ورقابة على تحويل المدخلات لمخرجات بكفاءة وفعالية."
+        },
+        {
+          title: "أهداف الجدولة والتحميل",
+          points: [
+            "الاستغلال الأمثل للطاقات الإنتاجية المتاحة والتسهيلات.",
+            "تقليل زمن الانتظار وتعطل الآلات والأفراد إلى أدنى حد ممكن.",
+            "الالتزام بمواعيد تسليم الطلبات المتفق عليها مع العملاء.",
+            "تقليل المخزون تحت التشغيل (الأعمال قيد التنفيذ).",
+            "تحقيق التوازن في التحميل بين مراكز العمل ومنع الاختناقات.",
+            "تقليل تكاليف الإنتاج والتشغيل، وتقليل زمن دورة الإنتاج الكلي.",
+            "تحسين خدمة العملاء ورفع مستوى الاعتمادية."
+          ],
+          simple: "الجدولة والتحميل يعني: مين يشتغل إيه وإمتى وبأي ترتيب — عشان مفيش ماكينة تقف، ومفيش طلب يتأخر، والمخزون تحت التشغيل يقل."
+        },
+        {
+          title: "مبادئ نظام التصنيع المبسط (Lean)",
+          points: [
+            "تحديد القيمة من وجهة نظر العميل، ورسم خريطة تدفق القيمة لتحديد الأنشطة التي تضيف قيمة والتي لا تضيف.",
+            "تحقيق التدفق المستمر للمنتج دون توقف أو انتظار.",
+            "نظام السحب (Pull) بدل الدفع: لا يُنتَج إلا ما يطلبه العميل.",
+            "الإنتاج في الوقت المحدد (JIT) لتقليل المخزون.",
+            "التحسين المستمر (كايزن) بمشاركة جميع العاملين.",
+            "الجودة من المصدر: منع العيوب بدل اكتشافها بعد حدوثها.",
+            "القضاء على أشكال الفاقد السبعة: الإنتاج الزائد، المخزون الزائد، الانتظار، النقل الزائد، الحركة غير الضرورية، المعالجة الزائدة، والعيوب وإعادة العمل."
+          ],
+          simple: "Lean يعني شيل كل حاجة ما بتضيفش قيمة للمنتج في عين العميل — مخزون زيادة، انتظار، نقل على الفاضي، عيوب — وخلّي الشغل يمشي بسلاسة على قد الطلب بالظبط."
+        },
+        {
+          title: "العوامل المؤثرة في اختيار موقع المشروع",
+          points: [
+            "القرب من مصادر المواد الخام وتكلفتها، والقرب من الأسواق والعملاء (وفي تقديم الخدمات يُفضَّل القرب من العملاء).",
+            "توافر القوة العاملة ومهارتها وتكلفتها.",
+            "توافر الطاقة والمياه وتكلفتها، ووسائل النقل والمواصلات والبنية التحتية.",
+            "تكلفة الأرض والإنشاءات.",
+            "الحوافز والتسهيلات الحكومية والضرائب.",
+            "الظروف البيئية والمناخ، والقرب من المنافسين أو البعد عنهم.",
+            "اتجاهات المجتمع وإمكانية التوسع المستقبلي — وهي من أهم العوامل غير الملموسة.",
+            "وللمفاضلة بين المواقع يُستخدم أسلوب تحليل التعادل: الموقع صاحب كمية التعادل الأقل هو الأفضل."
+          ],
+          simple: "الموقع الصح هو اللي يقلل التكلفة ويقرّبك من الخامات والعملاء والعمالة — ولو محتار بين موقعين، احسب كمية التعادل لكل واحد واختار الأقل."
+        },
+        {
+          title: "دور إدارة الإنتاج والعمليات في تحقيق الميزة التنافسية",
+          points: [
+            "تحقق إدارة الإنتاج والعمليات الميزة التنافسية من خلال: خفض التكلفة (اقتصاديات الحجم والتصنيع المبسط)، وتحسين الجودة (الجودة الشاملة وستة سيجما)، وسرعة التسليم، والمرونة والاستجابة للطلب، والابتكار في المنتجات والعمليات.",
+            "مصادر الميزة التنافسية عند Hayes وWheelwright: التكلفة، الجودة، الاعتمادية، المرونة، الابتكار.",
+            "أمثلة: تويوتا حققت ميزتها بنظام الإنتاج في الوقت المحدد والتصنيع المبسط فخفضت التكلفة ورفعت الجودة؛ وماكدونالدز بتوحيد عملياته فحقق سرعة الخدمة والتسليم؛ وأمازون بكفاءة عملياته اللوجستية وسرعة التسليم؛ وزارا بمرونة إنتاجها وسرعة استجابتها لتغيرات الموضة."
+          ],
+          simple: "الميزة التنافسية يعني تزوّد العميل بمنتج أو خدمة بكفاءة وفعالية أكثر من المنافسين — وإدارة العمليات هي اللي بتصنعها: تكلفة أقل، جودة أعلى، تسليم أسرع، مرونة أكبر، أو ابتكار."
+        }
+      ];
+
+      /* ================= State ================= */
+      var state = {
+        mcq: mcqs.map(function () { return null; }),
+        tf: tfs.map(function () { return null; }),
+        essay: essays.map(function () { return null; }) // marks: 5 / 2.5 / 0
+      };
+
+      function fmt(n) {
+        return (Math.round(n * 100) / 100).toString().replace(/\.0+$/, "").replace(/(\.\d)0$/, "$1");
+      }
+
+      function updateScore() {
+        var mcqScore = state.mcq.filter(function (v) { return v === true; }).length;
+        var tfScore = state.tf.filter(function (v) { return v === true; }).length;
+        var essayScore = state.essay.reduce(function (s, v) { return s + (v === null ? 0 : v); }, 0);
+        var total = mcqScore + tfScore + essayScore;
+
+        document.getElementById("totalScore").textContent = fmt(total);
+        document.getElementById("chipMcq").textContent = mcqScore + "/15";
+        document.getElementById("chipTf").textContent = tfScore + "/10";
+        document.getElementById("chipEssay").textContent = fmt(essayScore) + "/25";
+        document.getElementById("progressFill").style.width = (total / 50 * 100) + "%";
+
+        var done = state.mcq.every(function (v) { return v !== null; }) &&
+                   state.tf.every(function (v) { return v !== null; }) &&
+                   state.essay.every(function (v) { return v !== null; });
+        var msg = document.getElementById("finalMsg");
+        if (done) {
+          document.getElementById("finalScore").textContent = fmt(total);
+          var note;
+          if (total >= 45) note = "ممتاز! مستواك جاهز للامتحان، راجع بس النقط اللي غلطت فيها.";
+          else if (total >= 35) note = "كويس جدًا — راجع الأجزاء اللي نقصت فيها، وخصوصًا المقالي لأنه نص الدرجة.";
+          else if (total >= 25) note = "نص الطريق — راجع بنك الأسئلة والمحاضرات، وركّز على كتابة المقالي بنقط واضحة، وحلّ تاني.";
+          else note = "لسه بدري — ارجع لبنك الأسئلة والمحاضرات وحلّ الاختبار ده تاني بعد المذاكرة، هتلاقي فرق كبير.";
+          document.getElementById("finalNote").textContent = note;
+          msg.classList.add("show");
+        } else {
+          msg.classList.remove("show");
+        }
+      }
+
+      /* ================= Section 1: MCQ ================= */
+      var groupLists = {
+        A: document.getElementById("mcqListA"),
+        B: document.getElementById("mcqListB"),
+        C: document.getElementById("mcqListC")
+      };
+      mcqs.forEach(function (m, i) {
+        var card = document.createElement("div");
+        card.className = "card";
+        var opts = m.options.map(function (o, j) {
+          return '<button class="opt" type="button" data-mcq="' + i + '" data-opt="' + j + '"><span>' + o + '</span><span class="mark"></span></button>';
+        }).join("");
+        card.innerHTML =
+          '<div class="q-title"><span class="q-num">' + (i + 1) + '</span><span>' + m.q + '</span></div>' +
+          '<div class="options">' + opts + '</div>' +
+          '<div class="feedback" id="mcqFb' + i + '"></div>';
+        groupLists[m.group].appendChild(card);
+      });
+
+      document.getElementById("sec-mcq").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-mcq]");
+        if (!btn || btn.disabled) return;
+        var i = parseInt(btn.getAttribute("data-mcq"), 10);
+        var j = parseInt(btn.getAttribute("data-opt"), 10);
+        var m = mcqs[i];
+        var right = j === m.correct;
+        state.mcq[i] = right;
+        var buttons = document.querySelectorAll('[data-mcq="' + i + '"]');
+        buttons.forEach(function (b, bj) {
+          b.disabled = true;
+          if (bj === m.correct) { b.classList.add("correct"); b.querySelector(".mark").textContent = "✓"; }
+          else if (bj === j) { b.classList.add("wrong"); b.querySelector(".mark").textContent = "✗"; }
+          else b.classList.add("dim");
+        });
+        var fb = document.getElementById("mcqFb" + i);
+        fb.className = "feedback show " + (right ? "ok" : "no");
+        fb.innerHTML = (right ? "✓ إجابة صحيحة — أحسنت!" : "✗ إجابة غلط — الإجابة الصحيحة متعلم عليها بالأخضر.") +
+          (m.why ? '<span class="why">' + m.why + "</span>" : "");
+        updateScore();
+      });
+
+      /* ================= Section 2: True / False ================= */
+      var tfList = document.getElementById("tfList");
+      tfs.forEach(function (t, i) {
+        var card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML =
+          '<div class="q-title"><span class="q-num">' + (i + 1) + '</span><span>' + t.q + '</span></div>' +
+          '<div class="options tf-options">' +
+            '<button class="opt" type="button" data-tf="' + i + '" data-val="true"><span>صح</span><span class="mark"></span></button>' +
+            '<button class="opt" type="button" data-tf="' + i + '" data-val="false"><span>خطأ</span><span class="mark"></span></button>' +
+          '</div>' +
+          '<div class="feedback" id="tfFb' + i + '"></div>';
+        tfList.appendChild(card);
+      });
+
+      tfList.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-tf]");
+        if (!btn || btn.disabled) return;
+        var i = parseInt(btn.getAttribute("data-tf"), 10);
+        var val = btn.getAttribute("data-val") === "true";
+        var t = tfs[i];
+        var right = val === t.answer;
+        state.tf[i] = right;
+        var buttons = tfList.querySelectorAll('[data-tf="' + i + '"]');
+        buttons.forEach(function (b) {
+          b.disabled = true;
+          var bv = b.getAttribute("data-val") === "true";
+          if (bv === t.answer) { b.classList.add("correct"); b.querySelector(".mark").textContent = "✓"; }
+          else if (bv === val) { b.classList.add("wrong"); b.querySelector(".mark").textContent = "✗"; }
+          else b.classList.add("dim");
+        });
+        var fb = document.getElementById("tfFb" + i);
+        fb.className = "feedback show " + (right ? "ok" : "no");
+        fb.innerHTML = (right ? "✓ إجابة صحيحة!" : "✗ إجابة غلط — الجملة دي " + (t.answer ? "صح" : "خطأ") + ".") +
+          (t.why ? '<span class="why">' + t.why + "</span>" : "");
+        updateScore();
+      });
+
+      /* ================= Section 3: Essay ================= */
+      var essayList = document.getElementById("essayList");
+      essays.forEach(function (es, i) {
+        var card = document.createElement("div");
+        card.className = "card";
+        var points = es.points.map(function (p) { return "<li>" + p + "</li>"; }).join("");
+        card.innerHTML =
+          '<div class="q-title"><span class="q-num">' + (i + 1) + '</span><span>' + es.title + ' <span style="color:var(--gold);font-size:.9rem">(5 درجات)</span></span></div>' +
+          '<textarea placeholder="اكتب إجابتك هنا بنقط واضحة…" data-essay="' + i + '"></textarea>' +
+          '<div class="btn-row"><button class="btn btn-gold" type="button" data-reveal="' + i + '">اعرض الإجابة النموذجية</button></div>' +
+          '<div class="model-answer" id="essayAns' + i + '">' +
+            '<p><b>الإجابة النموذجية:</b></p>' +
+            '<ul>' + points + '</ul>' +
+            '<p class="simple"><b>ببساطة:</b> ' + es.simple + '</p>' +
+            '<div class="selfcheck" id="essaySelf' + i + '">' +
+              '<span>بعد ما قارنت إجابتك بالنموذجية: كتبت قد إيه منها؟</span>' +
+              '<button class="sc-btn" type="button" data-essaymark="' + i + '" data-val="5">كاملة تقريبًا ✓ (5)</button>' +
+              '<button class="sc-btn" type="button" data-essaymark="' + i + '" data-val="2.5">نصها تقريبًا (2.5)</button>' +
+              '<button class="sc-btn" type="button" data-essaymark="' + i + '" data-val="0">محتاجة مراجعة ✗ (0)</button>' +
+            '</div>' +
+          '</div>';
+        essayList.appendChild(card);
+      });
+
+      essayList.addEventListener("click", function (e) {
+        var revealBtn = e.target.closest("[data-reveal]");
+        if (revealBtn) {
+          var idx = revealBtn.getAttribute("data-reveal");
+          document.getElementById("essayAns" + idx).classList.add("open");
+          document.getElementById("essaySelf" + idx).classList.add("open");
+          revealBtn.style.display = "none";
+          return;
+        }
+        var markBtn = e.target.closest("[data-essaymark]");
+        if (markBtn) {
+          var i = parseInt(markBtn.getAttribute("data-essaymark"), 10);
+          var val = parseFloat(markBtn.getAttribute("data-val"));
+          state.essay[i] = val;
+          var siblings = essayList.querySelectorAll('[data-essaymark="' + i + '"]');
+          siblings.forEach(function (b) { b.classList.remove("picked-right", "picked-half", "picked-wrong"); });
+          markBtn.classList.add(val === 5 ? "picked-right" : val === 2.5 ? "picked-half" : "picked-wrong");
+          updateScore();
+        }
+      });
+
+      /* ================= Reset ================= */
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        state = {
+          mcq: mcqs.map(function () { return null; }),
+          tf: tfs.map(function () { return null; }),
+          essay: essays.map(function () { return null; })
+        };
+        document.querySelectorAll("textarea").forEach(function (t) { t.value = ""; });
+        document.querySelectorAll(".opt").forEach(function (b) {
+          b.disabled = false; b.classList.remove("correct", "wrong", "dim");
+          var mk = b.querySelector(".mark"); if (mk) mk.textContent = "";
+        });
+        document.querySelectorAll(".feedback").forEach(function (f) { f.className = "feedback"; f.innerHTML = ""; });
+        document.querySelectorAll(".model-answer").forEach(function (el) { el.classList.remove("open"); });
+        document.querySelectorAll(".selfcheck").forEach(function (el) { el.classList.remove("open"); });
+        document.querySelectorAll(".sc-btn").forEach(function (b) { b.classList.remove("picked-right", "picked-half", "picked-wrong"); });
+        document.querySelectorAll("[data-reveal]").forEach(function (b) { b.style.display = ""; });
+        document.getElementById("finalMsg").classList.remove("show");
+        updateScore();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      updateScore();
+    </script>
+  </body>
+</html>
