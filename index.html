@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>اختبار الاقتصاد الكلي التفاعلي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --navy: #0a1424;
+        --navy-2: #0e1d33;
+        --navy-3: #13263f;
+        --line: #22385a;
+        --gold: #e3b83c;
+        --gold-soft: #f2d67c;
+        --gold-dim: rgba(227, 184, 60, .14);
+        --text: #eef2f8;
+        --muted: #a8b6cc;
+        --green: #2fbf71;
+        --green-bg: rgba(47, 191, 113, .13);
+        --red: #ef5350;
+        --red-bg: rgba(239, 83, 80, .12);
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--navy);
+        color: var(--text);
+        font-family: "Tajawal", system-ui, sans-serif;
+        line-height: 1.75;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      h1, h2, h3 { font-family: "Cairo", "Tajawal", sans-serif; margin: 0; }
+      button { font-family: inherit; cursor: pointer; }
+      input, textarea { font-family: inherit; }
+
+      .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
+
+      /* ---------- Score bar ---------- */
+      .scorebar {
+        position: sticky; top: 0; z-index: 20;
+        background: rgba(10, 20, 36, .94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+      .scorebar-inner {
+        max-width: 760px; margin: 0 auto; padding: 10px 16px;
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      }
+      .score-total { font-family: "Cairo", sans-serif; font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
+      .score-total b { color: var(--gold); font-size: 1.35rem; }
+      .score-parts { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+      .chip {
+        background: var(--navy-3); border: 1px solid var(--line); border-radius: 999px;
+        padding: 3px 10px; font-size: .82rem; color: var(--muted); white-space: nowrap;
+      }
+      .chip b { color: var(--text); }
+      .progress { height: 6px; background: var(--navy-3); border-radius: 99px; overflow: hidden; }
+      .progress > div { height: 100%; width: 0; background: linear-gradient(90deg, #b98f1e, var(--gold)); transition: width .5s ease; }
+      .reset-btn {
+        background: transparent; border: 1px solid var(--gold); color: var(--gold);
+        border-radius: 10px; padding: 8px 16px; min-height: 40px; font-weight: 700; font-size: .9rem;
+      }
+      .reset-btn:active { background: var(--gold-dim); }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 28px 0 6px; }
+      .hero h1 { font-size: 1.7rem; font-weight: 900; line-height: 1.5; }
+      .hero h1 span { color: var(--gold); }
+      .hero p.sub { color: var(--muted); margin: 6px 0 0; font-size: 1rem; }
+      .note {
+        margin-top: 16px; background: var(--gold-dim); border: 1px solid var(--gold);
+        border-radius: var(--radius); padding: 12px 16px; font-weight: 700; font-size: 1.02rem;
+        display: flex; gap: 10px; align-items: center;
+      }
+      .note svg { flex: 0 0 auto; }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 34px; }
+      .sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+      .sec-head h2 { font-size: 1.3rem; font-weight: 800; }
+      .sec-marks { color: var(--gold); font-weight: 800; font-size: .95rem; }
+      .sec-desc { color: var(--muted); margin: 0 0 14px; font-size: .95rem; }
+
+      .card {
+        background: var(--navy-2); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+      }
+      .q-title { font-weight: 800; font-size: 1.05rem; margin-bottom: 10px; display: flex; gap: 8px; }
+      .q-num {
+        flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+        background: var(--gold); color: #131313; font-weight: 900; font-size: .95rem;
+        display: inline-flex; align-items: center; justify-content: center; margin-top: 2px;
+      }
+      textarea, input[type="text"], input[type="number"] {
+        width: 100%; background: var(--navy); color: var(--text);
+        border: 1px solid var(--line); border-radius: 10px;
+        padding: 12px; font-size: 1rem; line-height: 1.7;
+      }
+      textarea { min-height: 84px; resize: vertical; }
+      textarea:focus, input:focus { outline: 2px solid var(--gold); outline-offset: 0; border-color: var(--gold); }
+
+      .btn {
+        border: none; border-radius: 10px; min-height: 46px; padding: 10px 20px;
+        font-size: 1rem; font-weight: 800;
+      }
+      .btn-gold { background: var(--gold); color: #161616; }
+      .btn-gold:active { background: var(--gold-soft); }
+      .btn-ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+      .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+      .model-answer {
+        display: none; margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px;
+      }
+      .model-answer.open { display: block; }
+      .model-answer .formal { margin: 0 0 8px; }
+      .model-answer .simple {
+        background: var(--gold-dim); border-radius: 10px; padding: 10px 14px; margin: 0;
+      }
+      .model-answer .simple b { color: var(--gold); }
+
+      .selfcheck {
+        margin-top: 12px; display: none; gap: 10px; flex-wrap: wrap;
+      }
+      .selfcheck.open { display: flex; }
+      .selfcheck span { width: 100%; color: var(--muted); font-size: .92rem; }
+      .sc-btn {
+        flex: 1; min-width: 130px; min-height: 46px; border-radius: 10px; font-weight: 800; font-size: .98rem;
+        border: 1px solid var(--line); background: var(--navy-3); color: var(--text);
+      }
+      .sc-btn.picked-right { background: var(--green-bg); border-color: var(--green); color: #7fe3ab; }
+      .sc-btn.picked-wrong { background: var(--red-bg); border-color: var(--red); color: #ff9d9b; }
+
+      /* ---------- Options (MCQ / T-F) ---------- */
+      .options { display: grid; gap: 10px; }
+      .opt {
+        width: 100%; text-align: right; background: var(--navy); color: var(--text);
+        border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 13px 16px; min-height: 52px; font-size: 1rem; font-weight: 500; line-height: 1.6;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .opt .mark { margin-inline-start: auto; font-weight: 900; flex: 0 0 auto; }
+      .opt.correct { border-color: var(--green); background: var(--green-bg); }
+      .opt.correct .mark { color: var(--green); }
+      .opt.wrong { border-color: var(--red); background: var(--red-bg); }
+      .opt.wrong .mark { color: var(--red); }
+      .opt:disabled { opacity: 1; cursor: default; }
+      .opt.dim { opacity: .55; }
+      .feedback { display: none; margin-top: 10px; font-weight: 700; font-size: .96rem; }
+      .feedback.show { display: block; }
+      .feedback.ok { color: #7fe3ab; }
+      .feedback.no { color: #ff9d9b; }
+      .feedback .why { display: block; color: var(--muted); font-weight: 500; margin-top: 2px; }
+      .tf-options { grid-template-columns: 1fr 1fr; }
+      .tf-options .opt { justify-content: center; text-align: center; font-weight: 800; font-size: 1.05rem; }
+      .tf-options .opt .mark { margin-inline-start: 6px; }
+
+      /* ---------- Comparison table ---------- */
+      .cmp-wrap { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+      table.cmp { width: 100%; border-collapse: collapse; font-size: .95rem; }
+      table.cmp th, table.cmp td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+      table.cmp thead th { background: var(--navy-3); font-family: "Cairo", sans-serif; }
+      table.cmp thead th.gold { color: var(--gold); }
+      table.cmp td.axis { font-weight: 800; color: var(--gold-soft); white-space: nowrap; }
+      table.cmp tr:last-child td { border-bottom: none; }
+      @media (max-width: 560px) {
+        table.cmp { font-size: .88rem; }
+        table.cmp th, table.cmp td { padding: 9px 8px; }
+        table.cmp td.axis { white-space: normal; }
+      }
+
+      /* ---------- Exercise ---------- */
+      .data-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .data-list li {
+        background: var(--navy); border: 1px solid var(--line); border-radius: 10px;
+        padding: 9px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+      }
+      .data-list li b { color: var(--gold); white-space: nowrap; font-size: 1.05rem; }
+      .num-grid { display: grid; gap: 12px; }
+      @media (min-width: 560px) { .num-grid { grid-template-columns: 1fr 1fr; } }
+      .num-field label { display: block; font-weight: 700; margin-bottom: 6px; font-size: .98rem; }
+      .num-field .unit { color: var(--muted); font-weight: 500; font-size: .85rem; }
+      .num-field input { direction: ltr; text-align: center; font-size: 1.15rem; font-weight: 700; min-height: 52px; }
+      .num-field input.right { border-color: var(--green); background: var(--green-bg); }
+      .num-field input.wrong { border-color: var(--red); background: var(--red-bg); }
+      .num-field .hint { display: none; margin-top: 5px; font-size: .9rem; font-weight: 700; }
+      .num-field .hint.show { display: block; }
+      .num-field .hint.ok { color: #7fe3ab; }
+      .num-field .hint.no { color: #ff9d9b; }
+      .dist-title { font-family: "Cairo", sans-serif; font-weight: 800; font-size: 1.05rem; margin: 18px 0 4px; }
+      .dist-note { color: var(--muted); margin: 0 0 12px; font-size: .92rem; }
+
+      .solution { display: none; margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 14px; }
+      .solution.open { display: block; }
+      .solution h3 { font-size: 1.05rem; color: var(--gold); margin-bottom: 8px; }
+      .solution p { margin: 0 0 10px; }
+      .solution .step {
+        background: var(--navy); border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 14px; margin-bottom: 10px;
+      }
+      .solution .step b { color: var(--gold-soft); }
+      .solution table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: .95rem; }
+      .solution table td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+      .solution table td:last-child { text-align: left; font-weight: 800; color: var(--gold-soft); white-space: nowrap; }
+      .solution table tr:last-child td { border-bottom: none; }
+
+      .final-msg {
+        display: none; margin-top: 26px; text-align: center; background: var(--navy-2);
+        border: 1px solid var(--gold); border-radius: var(--radius); padding: 22px 16px;
+      }
+      .final-msg.show { display: block; }
+      .final-msg .big { font-family: "Cairo", sans-serif; font-size: 1.5rem; font-weight: 900; }
+      .final-msg .big b { color: var(--gold); }
+      .final-msg p { color: var(--muted); margin: 6px 0 0; }
+
+      footer { margin-top: 36px; text-align: center; color: var(--muted); font-size: .88rem; }
+    </style>
+  </head>
+  <body>
+
+    <!-- ======= Live score bar ======= -->
+    <div class="scorebar">
+      <div class="scorebar-inner">
+        <div class="score-total">نتيجتك: <b id="totalScore">0</b> / 30</div>
+        <div class="score-parts">
+          <span class="chip">تعريفات <b id="chipDef">0/5</b></span>
+          <span class="chip">اختياري + صح/خطأ <b id="chipAuto">0/11</b></span>
+          <span class="chip">مقارنة <b id="chipCmp">0/4</b></span>
+          <span class="chip">مسألة <b id="chipEx">0/10</b></span>
+        </div>
+        <button class="reset-btn" id="resetBtn" type="button">ابدأ من جديد</button>
+      </div>
+      <div class="progress"><div id="progressFill"></div></div>
+    </div>
+
+    <div class="wrap">
+      <header class="hero">
+        <h1>اختبار <span>الاقتصاد الكلي</span> — المحاضرات 1 لـ 8</h1>
+        <p class="sub">30 درجة • حلّ على مهلك، والتصحيح بيظهر لك أول بأول.</p>
+        <div class="note">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L2 8l10 5 10-5-10-5z" fill="#e3b83c"/><path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5l-6 3-6-3z" fill="#e3b83c" opacity=".65"/></svg>
+          <span>حلّ الأول من غير ما تبص على الإجابات — كده هتعرف مستواك الحقيقي قبل الامتحان.</span>
+        </div>
+      </header>
+
+      <!-- ======= Section 1: Definitions ======= -->
+      <section id="sec-def">
+        <div class="sec-head">
+          <h2>السؤال الأول: التعريفات</h2>
+          <span class="sec-marks">5 درجات</span>
+        </div>
+        <p class="sec-desc">اكتب تعريف كل مصطلح بكلامك، وبعدين افتح الإجابة النموذجية وقارن — وقيّم نفسك بصراحة.</p>
+        <div id="defList"></div>
+      </section>
+
+      <!-- ======= Section 2: MCQ ======= -->
+      <section id="sec-mcq">
+        <div class="sec-head">
+          <h2>السؤال الثاني: اختر الإجابة الصحيحة</h2>
+          <span class="sec-marks">6 درجات</span>
+        </div>
+        <p class="sec-desc">كل سؤال بدرجة، والتصحيح بيظهر فورًا أول ما تختار.</p>
+        <div id="mcqList"></div>
+      </section>
+
+      <!-- ======= Section 3: True / False ======= -->
+      <section id="sec-tf">
+        <div class="sec-head">
+          <h2>السؤال الثالث: صح أم خطأ</h2>
+          <span class="sec-marks">5 درجات</span>
+        </div>
+        <p class="sec-desc">كل جملة بدرجة، والتصحيح بيظهر فورًا مع السبب.</p>
+        <div id="tfList"></div>
+      </section>
+
+      <!-- ======= Section 4: Comparison ======= -->
+      <section id="sec-cmp">
+        <div class="sec-head">
+          <h2>السؤال الرابع: المقارنة</h2>
+          <span class="sec-marks">4 درجات</span>
+        </div>
+        <p class="sec-desc">قارن بين المدرسة الكلاسيكية والمدرسة الكنزية في: التوظيف الكامل، مرونة الأسعار، إمكانية حدوث عجز في الطلب، ودور الدولة.</p>
+        <div class="card">
+          <div class="q-title"><span class="q-num">؟</span><span>اكتب المقارنة في النقط دي الأول، وبعدين افتح الجدول النموذجي وقارن إجابتك.</span></div>
+          <textarea id="cmpText" placeholder="اكتب المقارنة هنا…"></textarea>
+          <div class="btn-row">
+            <button class="btn btn-gold" id="cmpReveal" type="button">اعرض الجدول النموذجي</button>
+          </div>
+          <div class="model-answer" id="cmpAnswer">
+            <div class="cmp-wrap">
+              <table class="cmp">
+                <thead>
+                  <tr><th>وجه المقارنة</th><th class="gold">المدرسة الكلاسيكية</th><th class="gold">المدرسة الكنزية</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="axis">التوظيف الكامل</td><td>النظام الرأسمالي قادر يحققه لوحده</td><td>النظام الرأسمالي ما يقدرش يحققه لوحده</td></tr>
+                  <tr><td class="axis">مرونة الأسعار</td><td>الأسعار مرنة وتعيد التوازن</td><td>مرونة الأسعار مشكوك فيها (بسبب الاحتكار)</td></tr>
+                  <tr><td class="axis">عجز الطلب</td><td>مستحيل — العرض يخلق طلبه</td><td>ممكن يحصل — وهو سبب الأزمات</td></tr>
+                  <tr><td class="axis">دور الدولة</td><td>حيادية الدولة — ما تتدخلش</td><td>الدولة لازم تتدخل لعلاج البطالة</td></tr>
+                  <tr><td class="axis">الدليل التاريخي</td><td>اليد الخفية والمنافسة التامة</td><td>الكساد الكبير 1929</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="selfcheck open" id="cmpSelf">
+              <span>بعد ما قارنت: إجابتك كانت صح؟</span>
+              <button class="sc-btn" type="button" data-cmp="right">أيوه، إجابتي صح ✓</button>
+              <button class="sc-btn" type="button" data-cmp="wrong">لأ، محتاجة مراجعة ✗</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======= Section 5: Worked exercise ======= -->
+      <section id="sec-ex">
+        <div class="sec-head">
+          <h2>السؤال الخامس: مسألة عملية</h2>
+          <span class="sec-marks">10 درجات</span>
+        </div>
+        <p class="sec-desc">من البيانات الآتية (بالمليون دولار) احسب المطلوب، واكتب إجاباتك في الخانات وبعدين اضغط «صحّح».</p>
+
+        <div class="card">
+          <div class="q-title"><span class="q-num">!</span><span>بيانات المسألة</span></div>
+          <ul class="data-list">
+            <li><span>استهلاك العائلات</span><b>250</b></li>
+            <li><span>المنتجون باعوا للقطاع الخاص سلعًا إنتاجية</span><b>400</b></li>
+            <li><span>المنتجون باعوا للقطاع الحكومي سلعًا إنتاجية</span><b>300</b></li>
+            <li><span>الحكومة اشترت سلعًا استهلاكية</span><b>100</b></li>
+            <li><span>التغير في المخزون</span><b>25</b></li>
+            <li><span>رأس المال المستثمر — بمعدل فائدة 5%</span><b>4000</b></li>
+            <li><span>الرواتب والأجور</span><b>800</b></li>
+            <li><span>ضرائب غير مباشرة</span><b>90</b></li>
+            <li><span>ضرائب دخل شركات</span><b>60</b></li>
+            <li><span>الصادرات</span><b>2500</b></li>
+            <li><span>الواردات</span><b>1000</b></li>
+            <li><span>عوائد المقيمين (دخل المصريين من الخارج)</span><b>300</b></li>
+            <li><span>عوائد غير المقيمين (دخل الأجانب في الداخل)</span><b>120</b></li>
+            <li><span>دخل الحكومة من أملاكها</span><b>25</b></li>
+            <li><span>عوائد الأرض والعقار للقطاع الخاص</span><b>75</b></li>
+            <li><span>أرباح موزعة</span><b>600</b></li>
+            <li><span>أرباح محتجزة</span><b>325</b></li>
+            <li><span>إهلاك رأس المال الثابت</span><b>10% من رأس المال المستثمر</b></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="q-title"><span class="q-num">1</span><span>المطلوب الأول: الناتج والدخل</span></div>
+          <div class="num-grid">
+            <div class="num-field">
+              <label for="exSpend">الناتج بطريقة الإنفاق <span class="unit">(مليون دولار)</span></label>
+              <input type="number" inputmode="decimal" id="exSpend" data-answer="2575" data-marks="2" placeholder="؟" />
+              <div class="hint"></div>
+            </div>
+            <div class="num-field">
+              <label for="exIncome">الناتج بطريقة الدخل <span class="unit">(مليون دولار)</span></label>
+              <input type="number" inputmode="decimal" id="exIncome" data-answer="2575" data-marks="2" placeholder="؟" />
+              <div class="hint"></div>
+            </div>
+            <div class="num-field">
+              <label for="exDomestic">الدخل المحلي <span class="unit">(مليون دولار)</span></label>
+              <input type="number" inputmode="decimal" id="exDomestic" data-answer="2085" data-marks="2" placeholder="؟" />
+              <div class="hint"></div>
+            </div>
+            <div class="num-field">
+              <label for="exNational">الدخل القومي <span class="unit">(مليون دولار)</span></label>
+              <input type="number" inputmode="decimal" id="exNational" data-answer="2265" data-marks="2" placeholder="؟" />
+              <div class="hint"></div>
+            </div>
+          </div>
+
+          <h3 class="dist-title">المطلوب الثاني: توزيع الدخل المحلي</h3>
+          <p class="dist-note">وزّع الدخل المحلي على عناصر الإنتاج الأربعة (بالمليون دولار).</p>
+          <div class="num-grid">
+            <div class="num-field">
+              <label for="exRent">الريع</label>
+              <input type="number" inputmode="decimal" id="exRent" data-answer="100" data-marks="0.5" placeholder="؟" />
+              <div class="hint"></div>
+            </div>
+            <div class="num-field">
+              <label for="exWage">الأجر</label>
+              <input type="number" inputmode="decimal" id="exWage" data-answer="800" data-marks="0.5" placeholder="؟" />
+              <div class="hint"></div>
+            </div>
+            <div class="num-field">
+              <label for="exInterest">الفائدة</label>
+              <input type="number" inputmode="decimal" id="exInterest" data-answer="200" data-marks="0.5" placeholder="؟" />
+              <div class="hint"></div>
+            </div>
+            <div class="num-field">
+              <label for="exProfit">الأرباح</label>
+              <input type="number" inputmode="decimal" id="exProfit" data-answer="985" data-marks="0.5" placeholder="؟" />
+              <div class="hint"></div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-gold" id="exCheck" type="button">صحّح المسألة</button>
+            <button class="btn btn-ghost" id="exReveal" type="button">اعرض الحل خطوة بخطوة</button>
+          </div>
+
+          <div class="solution" id="exSolution">
+            <h3>الحل النموذجي خطوة بخطوة</h3>
+            <div class="step">
+              <p><b>أولًا: الناتج بطريقة الإنفاق</b></p>
+              <p>الإنفاق الاستثماري = 400 + 25 (التغير في المخزون) = <b>425</b></p>
+              <p>الإنفاق الحكومي = 300 + 100 = <b>400</b></p>
+              <p>صافي العالم الخارجي = 2500 − 1000 = <b>1500</b></p>
+              <p>الناتج بالإنفاق = 250 + 425 + 400 + 1500 = <b>2575</b></p>
+            </div>
+            <div class="step">
+              <p><b>ثانيًا: الناتج بطريقة الدخل</b></p>
+              <p>دخول الأفراد = <b>1675</b> &nbsp;•&nbsp; دخل الحكومة = 90 + 60 + 25 = <b>175</b></p>
+              <p>دخول غير موزعة = إهلاك 400 + أرباح محتجزة 325 = <b>725</b></p>
+              <p>الناتج بالدخل = 1675 + 175 + 725 = <b>2575</b> ✓ (نفس ناتج طريقة الإنفاق)</p>
+            </div>
+            <div class="step">
+              <p><b>ثالثًا: الدخل المحلي وتوزيعه</b></p>
+              <p>الأرباح = موزعة 600 + محتجزة 325 + ضرائب شركات 60 = <b>985</b></p>
+              <p>الدخل المحلي = الريع 100 + الأجور 800 + الفائدة 200 + الأرباح 985 = <b>2085</b></p>
+              <p>للتأكيد: 2575 − 90 ضرائب غير مباشرة − 400 إهلاك = <b>2085</b> ✓</p>
+              <table>
+                <tr><td>الريع</td><td>100 — 4.80%</td></tr>
+                <tr><td>الأجر</td><td>800 — 38.37%</td></tr>
+                <tr><td>الفائدة (4000 × 5%)</td><td>200 — 9.59%</td></tr>
+                <tr><td>الأرباح</td><td>985 — 47.24%</td></tr>
+                <tr><td><b>الإجمالي</b></td><td>2085 — 100%</td></tr>
+              </table>
+            </div>
+            <div class="step">
+              <p><b>رابعًا: الدخل القومي</b></p>
+              <p>الدخل القومي = الدخل المحلي 2085 + عوائد المقيمين 300 − عوائد غير المقيمين 120 = <b>2265</b></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="final-msg" id="finalMsg">
+        <div class="big">خلصت الاختبار كله 🎉 نتيجتك <b id="finalScore">0</b> من 30</div>
+        <p id="finalNote"></p>
+      </div>
+
+      <footer>اختبار تدريبي من امتحان الاقتصاد الكلي — المحاضرات 1 إلى 8 • بالتوفيق يا مصطفى</footer>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= Data ================= */
+      var definitions = [
+        {
+          term: "الاقتصاد الكلي",
+          formal: "هو ذلك النوع الذي يهتم بمعالجة الظواهر والمشاكل الاقتصادية (التضخم، الفقر، البطالة) التي تواجه الدولة ككل، لإيجاد حلول ملائمة لتلك المشاكل أو التخفيف من حدتها.",
+          simple: "بيدرس الدولة كلها على بعضها — مش فرد ولا شركة واحدة."
+        },
+        {
+          term: "الإنتاج",
+          formal: "هو القيمة المضافة للسلعة، وهو عملية خلق أو إيجاد سلع مادية ملموسة، وهو نشاط إنساني يستهدف توليد / خلق منتجات (سلع وخدمات).",
+          simple: "أي حاجة بتتحول من شكل لشكل تاني وتزيد قيمتها — زي القمح يتحول لعيش، والخدمات كمان إنتاج زي التدريس والعلاج."
+        },
+        {
+          term: "الأزمة الاقتصادية",
+          formal: "هي اختلال الطلب الكلي عن العرض الكلي لجميع السلع والخدمات، ويترتب على ذلك انخفاض الإنتاج، وارتفاع مستوى البطالة، وارتفاع مستوى التضخم.",
+          simple: "الطلب والعرض مش متظبطين — فالإنتاج يقل والبطالة والأسعار يعْلوا."
+        },
+        {
+          term: "الناتج القومي الإجمالي",
+          formal: "هو قيمة جميع أنشطة السلع والخدمات النهائية المنتجة للمصريين سواء كانت في الداخل أو في الخارج.",
+          simple: "إنتاج «أبناء البلد» في أي مكان — جوه أو برّه."
+        },
+        {
+          term: "السياسة النقدية",
+          formal: "هي مجموعة السياسات التي يعتمدها البنك المركزي للسيطرة على حجم الكتلة النقدية في السوق، للحفاظ على مستوى النمو والاستقرار الاقتصادي.",
+          simple: "البنك المركزي بيتحكم في كمية الفلوس اللي في السوق عشان الأسعار والاقتصاد يفضلوا مستقرين."
+        }
+      ];
+
+      var mcqs = [
+        {
+          q: "عائد عنصر التنظيم هو…",
+          options: ["الريع", "الأجر", "الفائدة", "الربح أو الخسارة"],
+          correct: 3
+        },
+        {
+          q: "الناتج المحلي الإجمالي يحسب قيمة السلع والخدمات النهائية المنتجة…",
+          options: ["للمصريين فقط في الداخل والخارج", "داخل الدولة بغض النظر عن جنسية المنتج", "للمصريين في الخارج فقط", "لا شيء مما سبق"],
+          correct: 1
+        },
+        {
+          q: "الهدف من طريقة القيمة المضافة في حساب الناتج هو…",
+          options: ["حساب السلع الوسيطة مرتين", "عدم ازدواج الحساب", "استبعاد الخدمات", "حساب الواردات فقط"],
+          correct: 1
+        },
+        {
+          q: "الأداة الأكثر فاعلية من أدوات السياسة النقدية غير المباشرة هي…",
+          options: ["نسبة الاحتياطي القانوني", "عمليات السوق المفتوحة", "الودائع الإلزامية", "التحكم في حجم الائتمان"],
+          correct: 1
+        },
+        {
+          q: "المدرسة الكلاسيكية تفترض أن…",
+          options: ["الدولة لازم تتدخل في الاقتصاد", "الأسعار مرنة وتعيد التوازن للتوظيف الكامل", "عجز الطلب ممكن يحصل", "المنافسة التامة غير موجودة"],
+          correct: 1
+        },
+        {
+          q: "لعلاج الفجوة الانكماشية بالسياسة المالية التوسعية نلجأ إلى…",
+          options: ["تخفيض الإنفاق الحكومي ورفع الضرائب", "رفع الإنفاق الحكومي أو تخفيض الضرائب", "رفع سعر الفائدة", "بيع السندات في السوق المالي"],
+          correct: 1
+        }
+      ];
+
+      var tfs = [
+        { q: "الإنتاج يقتصر على السلع المادية الملموسة ولا يشمل الخدمات.", answer: false, why: "الإنتاج يشمل السلع والخدمات معًا." },
+        { q: "الركود التضخمي أزمة تجمع بين انخفاض الإنتاج وارتفاع الأسعار في نفس الوقت.", answer: true, why: "" },
+        { q: "الناتج القومي الإجمالي يحسب إنتاج المصريين سواء كان في الداخل أو في الخارج.", answer: true, why: "" },
+        { q: "الإنفاق العام من أدوات السياسة النقدية.", answer: false, why: "الإنفاق العام من أدوات السياسة المالية، مش النقدية." },
+        { q: "المدرسة الكلاسيكية ترى أن كل عرض يخلق طلبًا مساويًا له، فعجز الطلب مستحيل.", answer: true, why: "" }
+      ];
+
+      /* ================= State ================= */
+      var state = {
+        def: [null, null, null, null, null],   // true = self-marked right
+        mcq: [null, null, null, null, null, null], // true/false once answered
+        tf: [null, null, null, null, null],
+        cmp: null,
+        ex: null // marks earned, null until checked
+      };
+
+      function fmt(n) {
+        return (Math.round(n * 100) / 100).toString().replace(/\.0+$/, "").replace(/(\.\d)0$/, "$1");
+      }
+
+      function updateScore() {
+        var defScore = state.def.filter(function (v) { return v === true; }).length;
+        var autoScore = state.mcq.filter(function (v) { return v === true; }).length +
+                        state.tf.filter(function (v) { return v === true; }).length;
+        var cmpScore = state.cmp === true ? 4 : 0;
+        var exScore = state.ex === null ? 0 : state.ex;
+        var total = defScore + autoScore + cmpScore + exScore;
+
+        document.getElementById("totalScore").textContent = fmt(total);
+        document.getElementById("chipDef").textContent = defScore + "/5";
+        document.getElementById("chipAuto").textContent = autoScore + "/11";
+        document.getElementById("chipCmp").textContent = cmpScore + "/4";
+        document.getElementById("chipEx").textContent = fmt(exScore) + "/10";
+        document.getElementById("progressFill").style.width = (total / 30 * 100) + "%";
+
+        var done = state.def.every(function (v) { return v !== null; }) &&
+                   state.mcq.every(function (v) { return v !== null; }) &&
+                   state.tf.every(function (v) { return v !== null; }) &&
+                   state.cmp !== null && state.ex !== null;
+        var msg = document.getElementById("finalMsg");
+        if (done) {
+          document.getElementById("finalScore").textContent = fmt(total);
+          var note;
+          if (total >= 27) note = "ممتاز! مستواك جاهز للامتحان، راجع بس النقط اللي غلطت فيها.";
+          else if (total >= 21) note = "كويس جدًا — راجع الأجزاء اللي نقصت فيها وركّز عليها.";
+          else if (total >= 15) note = "نص الطريق — راجع المحاضرات وركّز على الأسئلة اللي غلطت فيها وحلّ تاني.";
+          else note = "لسه بدري — ارجع للمحاضرات وحلّ الاختبار ده تاني بعد المذاكرة، هتلاقي فرق كبير.";
+          document.getElementById("finalNote").textContent = note;
+          msg.classList.add("show");
+        } else {
+          msg.classList.remove("show");
+        }
+      }
+
+      /* ================= Section 1: definitions ================= */
+      var defList = document.getElementById("defList");
+      definitions.forEach(function (d, i) {
+        var card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML =
+          '<div class="q-title"><span class="q-num">' + (i + 1) + '</span><span>عرّف: ' + d.term + '</span></div>' +
+          '<textarea placeholder="اكتب التعريف هنا بكلامك…" data-def="' + i + '"></textarea>' +
+          '<div class="btn-row"><button class="btn btn-gold" type="button" data-reveal="' + i + '">اعرض الإجابة النموذجية</button></div>' +
+          '<div class="model-answer" id="defAns' + i + '">' +
+            '<p class="formal"><b>التعريف الرسمي:</b> ' + d.formal + '</p>' +
+            '<p class="simple"><b>ببساطة:</b> ' + d.simple + '</p>' +
+            '<div class="selfcheck" id="defSelf' + i + '">' +
+              '<span>بعد ما قارنت إجابتك بالنموذجية: كنت صح؟</span>' +
+              '<button class="sc-btn" type="button" data-defmark="' + i + '" data-val="right">أيوه، إجابتي صح ✓</button>' +
+              '<button class="sc-btn" type="button" data-defmark="' + i + '" data-val="wrong">لأ، محتاجة مراجعة ✗</button>' +
+            '</div>' +
+          '</div>';
+        defList.appendChild(card);
+      });
+
+      defList.addEventListener("click", function (e) {
+        var revealBtn = e.target.closest("[data-reveal]");
+        if (revealBtn) {
+          var idx = revealBtn.getAttribute("data-reveal");
+          document.getElementById("defAns" + idx).classList.add("open");
+          document.getElementById("defSelf" + idx).classList.add("open");
+          revealBtn.style.display = "none";
+          return;
+        }
+        var markBtn = e.target.closest("[data-defmark]");
+        if (markBtn) {
+          var i = parseInt(markBtn.getAttribute("data-defmark"), 10);
+          state.def[i] = markBtn.getAttribute("data-val") === "right";
+          var siblings = defList.querySelectorAll('[data-defmark="' + i + '"]');
+          siblings.forEach(function (b) { b.classList.remove("picked-right", "picked-wrong"); });
+          markBtn.classList.add(state.def[i] ? "picked-right" : "picked-wrong");
+          updateScore();
+        }
+      });
+
+      /* ================= Section 2: MCQ ================= */
+      var mcqList = document.getElementById("mcqList");
+      mcqs.forEach(function (m, i) {
+        var card = document.createElement("div");
+        card.className = "card";
+        var opts = m.options.map(function (o, j) {
+          return '<button class="opt" type="button" data-mcq="' + i + '" data-opt="' + j + '"><span>' + o + '</span><span class="mark"></span></button>';
+        }).join("");
+        card.innerHTML =
+          '<div class="q-title"><span class="q-num">' + (i + 1) + '</span><span>' + m.q + '</span></div>' +
+          '<div class="options">' + opts + '</div>' +
+          '<div class="feedback" id="mcqFb' + i + '"></div>';
+        mcqList.appendChild(card);
+      });
+
+      mcqList.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-mcq]");
+        if (!btn || btn.disabled) return;
+        var i = parseInt(btn.getAttribute("data-mcq"), 10);
+        var j = parseInt(btn.getAttribute("data-opt"), 10);
+        var m = mcqs[i];
+        var right = j === m.correct;
+        state.mcq[i] = right;
+        var buttons = mcqList.querySelectorAll('[data-mcq="' + i + '"]');
+        buttons.forEach(function (b, bj) {
+          b.disabled = true;
+          if (bj === m.correct) { b.classList.add("correct"); b.querySelector(".mark").textContent = "✓"; }
+          else if (bj === j) { b.classList.add("wrong"); b.querySelector(".mark").textContent = "✗"; }
+          else b.classList.add("dim");
+        });
+        var fb = document.getElementById("mcqFb" + i);
+        fb.className = "feedback show " + (right ? "ok" : "no");
+        fb.textContent = right ? "✓ إجابة صحيحة — أحسنت!" : "✗ إجابة غلط — الإجابة الصحيحة متعلم عليها بالأخضر.";
+        updateScore();
+      });
+
+      /* ================= Section 3: True / False ================= */
+      var tfList = document.getElementById("tfList");
+      tfs.forEach(function (t, i) {
+        var card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML =
+          '<div class="q-title"><span class="q-num">' + (i + 1) + '</span><span>' + t.q + '</span></div>' +
+          '<div class="options tf-options">' +
+            '<button class="opt" type="button" data-tf="' + i + '" data-val="true"><span>صح</span><span class="mark"></span></button>' +
+            '<button class="opt" type="button" data-tf="' + i + '" data-val="false"><span>خطأ</span><span class="mark"></span></button>' +
+          '</div>' +
+          '<div class="feedback" id="tfFb' + i + '"></div>';
+        tfList.appendChild(card);
+      });
+
+      tfList.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-tf]");
+        if (!btn || btn.disabled) return;
+        var i = parseInt(btn.getAttribute("data-tf"), 10);
+        var val = btn.getAttribute("data-val") === "true";
+        var t = tfs[i];
+        var right = val === t.answer;
+        state.tf[i] = right;
+        var buttons = tfList.querySelectorAll('[data-tf="' + i + '"]');
+        buttons.forEach(function (b) {
+          b.disabled = true;
+          var bv = b.getAttribute("data-val") === "true";
+          if (bv === t.answer) { b.classList.add("correct"); b.querySelector(".mark").textContent = "✓"; }
+          else if (bv === val) { b.classList.add("wrong"); b.querySelector(".mark").textContent = "✗"; }
+          else b.classList.add("dim");
+        });
+        var fb = document.getElementById("tfFb" + i);
+        fb.className = "feedback show " + (right ? "ok" : "no");
+        var html = right ? "✓ إجابة صحيحة!" : "✗ إجابة غلط — الجملة دي " + (t.answer ? "صح" : "خطأ") + ".";
+        if (t.why) html += '<span class="why">' + t.why + "</span>";
+        fb.innerHTML = html;
+        updateScore();
+      });
+
+      /* ================= Section 4: comparison ================= */
+      document.getElementById("cmpReveal").addEventListener("click", function () {
+        document.getElementById("cmpAnswer").classList.add("open");
+        this.style.display = "none";
+      });
+      document.getElementById("cmpSelf").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-cmp]");
+        if (!btn) return;
+        state.cmp = btn.getAttribute("data-cmp") === "right";
+        this.querySelectorAll(".sc-btn").forEach(function (b) { b.classList.remove("picked-right", "picked-wrong"); });
+        btn.classList.add(state.cmp ? "picked-right" : "picked-wrong");
+        updateScore();
+      });
+
+      /* ================= Section 5: exercise ================= */
+      function normalizeNum(v) {
+        if (v === null || v === undefined) return NaN;
+        var s = String(v).replace(/[٠-٩]/g, function (c) { return "0123456789".indexOf(c); })
+                         .replace(/[۰-۹]/g, function (c) { return "0123456789".indexOf(c); })
+                         .replace(/,/g, "").trim();
+        return s === "" ? NaN : parseFloat(s);
+      }
+
+      document.getElementById("exCheck").addEventListener("click", function () {
+        var earned = 0;
+        document.querySelectorAll("#sec-ex input[data-answer]").forEach(function (input) {
+          var ans = parseFloat(input.getAttribute("data-answer"));
+          var marks = parseFloat(input.getAttribute("data-marks"));
+          var val = normalizeNum(input.value);
+          var hint = input.parentElement.querySelector(".hint");
+          input.classList.remove("right", "wrong");
+          if (!isNaN(val) && Math.abs(val - ans) < 0.001) {
+            input.classList.add("right");
+            hint.className = "hint show ok";
+            hint.textContent = "✓ صح";
+            earned += marks;
+          } else {
+            input.classList.add("wrong");
+            hint.className = "hint show no";
+            hint.textContent = isNaN(val) ? "لسه ما كتبتش إجابة" : "✗ غلط — الإجابة الصحيحة: " + ans;
+          }
+        });
+        state.ex = earned;
+        updateScore();
+        document.getElementById("chipEx").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+
+      document.getElementById("exReveal").addEventListener("click", function () {
+        document.getElementById("exSolution").classList.add("open");
+        this.style.display = "none";
+      });
+
+      /* ================= Reset ================= */
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        state = { def: [null, null, null, null, null], mcq: [null, null, null, null, null, null], tf: [null, null, null, null, null], cmp: null, ex: null };
+
+        document.querySelectorAll("textarea").forEach(function (t) { t.value = ""; });
+        document.querySelectorAll("input").forEach(function (inp) {
+          inp.value = ""; inp.classList.remove("right", "wrong");
+          var h = inp.parentElement.querySelector(".hint");
+          if (h) { h.className = "hint"; h.textContent = ""; }
+        });
+        document.querySelectorAll(".opt").forEach(function (b) {
+          b.disabled = false; b.classList.remove("correct", "wrong", "dim");
+          var mk = b.querySelector(".mark"); if (mk) mk.textContent = "";
+        });
+        document.querySelectorAll(".feedback").forEach(function (f) { f.className = "feedback"; f.innerHTML = ""; });
+        document.querySelectorAll(".model-answer, .solution").forEach(function (el) { el.classList.remove("open"); });
+        document.querySelectorAll(".sc-btn").forEach(function (b) { b.classList.remove("picked-right", "picked-wrong"); });
+        document.querySelectorAll("[data-reveal], #cmpReveal, #exReveal").forEach(function (b) { b.style.display = ""; });
+        document.getElementById("finalMsg").classList.remove("show");
+        updateScore();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      updateScore();
+    </script>
+  </body>
+</html>
